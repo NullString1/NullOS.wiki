@@ -110,20 +110,20 @@ sudo nixos-generate-config --show-hardware-config > /tmp/hardware.nix
 
 ## Step 5: Create Hardware Module
 
-Create a hardware configuration file for your machine:
+Create a hardware configuration file for your new machine. You can start by copying an existing configuration as a template:
 
 ```bash
 cp modules/system/hardware_nslapt.nix modules/system/hardware_yourhostname.nix
 ```
 
-Edit the new file and replace the hardware configuration with content from `/tmp/hardware.nix`.
+Then, open `modules/system/hardware_yourhostname.nix` and update the hardware-specific sections using the content from `/tmp/hardware.nix` generated in the previous step.
 
-Key sections to copy:
-- `imports` (nixos-hardware modules if any)
-- `boot.initrd` configuration
-- `fileSystems` entries
+**Key sections to update:**
+- `boot.initrd.availableKernelModules`
+- `boot.kernelModules`
+- `fileSystems` (ensure UUIDs match your system)
 - `swapDevices`
-- Machine-specific `hardware` settings
+- `networking.hostName` (set to "yourhostname")
 
 ## Step 6: Update Flake Configuration
 

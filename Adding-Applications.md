@@ -283,22 +283,19 @@ Examples of unfree packages:
 
 ## Installing from Different Sources
 
-### From GitHub
+### From Flake Input
 
 ```nix
 # In flake.nix inputs
-inputs.my-app = {
-  url = "github:username/my-app";
-  inputs.nixpkgs.follows = "nixpkgs";
-};
+inputs.my-app.url = "github:username/my-app";
 
-# In configuration
+# In configuration module
 environment.systemPackages = [
   inputs.my-app.packages.${pkgs.system}.default
 ];
 ```
 
-### From Flake
+### From GitHub (Fetch)
 
 ```nix
 home.packages = [
@@ -309,7 +306,7 @@ home.packages = [
     sha256 = "sha256-hash";
   })
 ];
-```
+
 
 ### Build from Source
 
@@ -347,104 +344,12 @@ home.packages = [
 
 ---
 
-## Category-Specific Guides
+## Application Recommendations
 
-### Web Browsers
+For a curated list of recommended applications by category, please refer to:
 
-```nix
-home.packages = with pkgs; [
-  firefox
-  brave
-  chromium
-  google-chrome
-  vivaldi
-  qutebrowser  # Keyboard-driven
-];
-```
-
-### Communication
-
-```nix
-home.packages = with pkgs; [
-  discord
-  slack
-  telegram-desktop
-  signal-desktop
-  zoom-us
-  element-desktop  # Matrix
-];
-```
-
-### Development
-
-```nix
-home.packages = with pkgs; [
-  # Editors
-  vscode
-  neovim
-  helix
-  
-  # Languages
-  python3
-  nodejs
-  go
-  rustup
-  
-  # Tools
-  git
-  gh  # GitHub CLI
-  docker
-  kubectl
-];
-```
-
-### Media
-
-```nix
-home.packages = with pkgs; [
-  # Video
-  vlc
-  mpv
-  obs-studio
-  
-  # Music
-  spotify
-  rhythmbox
-  
-  # Images
-  gimp
-  inkscape
-  darktable
-];
-```
-
-### Office & Productivity
-
-```nix
-home.packages = with pkgs; [
-  libreoffice-fresh
-  onlyoffice-bin
-  obsidian
-  notion-app-enhanced
-  
-  # PDF
-  okular
-  zathura
-];
-```
-
-### Gaming
-
-```nix
-environment.systemPackages = with pkgs; [
-  steam
-  lutris
-  heroic
-  protonup-qt
-  gamemode
-  mangohud
-];
-```
+- [[Home Applications]] - For user-level applications (browsers, media, dev tools)
+- [[System Applications]] - For system-level tools (CLI utilities, monitoring, virtualization)
 
 ---
 

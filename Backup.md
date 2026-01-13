@@ -44,7 +44,7 @@ Backs up:
 ```nix
 # modules/services/backup.nix
 {
-  services.restic.backups.daily = {
+  services.restic.backups.nsdata = {
     repository = vars.resticRepository;
     passwordFile = "/etc/nixos/secrets/restic-password";
     

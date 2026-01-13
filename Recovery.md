@@ -12,8 +12,8 @@ NixOS provides powerful recovery capabilities through generations, allowing you 
 
 ### Selecting Previous Generation
 
-1. **Reboot system**
-2. **Access GRUB menu** (press any key during boot)
+**1. **Boot system****
+2. **Access GRUB menu** (press Escape or Shift during boot if hidden)
 3. **Select "NixOS - All configurations"**
 4. **Choose a previous generation**
 5. **Boot into that generation**
@@ -43,13 +43,6 @@ sudo /nix/var/nix/profiles/system/bin/switch-to-configuration switch
 
 ```bash
 sudo nix-env --list-generations --profile /nix/var/nix/profiles/system
-```
-
-Output:
-```
-  42   2026-01-01 10:30:15
-  43   2026-01-05 14:22:10
-  44   2026-01-10 09:15:33   (current)
 ```
 
 ### List Home Manager Generations
@@ -264,14 +257,12 @@ bootctl install
 # Check interface
 ip link
 
-# Bring up interface
-sudo ip link set ens33 up
+# Bring up interface (replace wlan0/eth0 with your interface)
+sudo ip link set wlan0 up
 
-# Get DHCP
-sudo dhcpcd ens33
-
-# Or use NetworkManager
+# Or use NetworkManager (recommended)
 sudo systemctl restart NetworkManager
+cmcli c
 ```
 
 ---

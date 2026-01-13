@@ -29,12 +29,14 @@ When you `cd` into a project directory:
 **1. Create `.envrc` in project:**
 
 ```bash
+# To use flake's devShell
 use flake
 ```
 
-Or for nix-shell:
+Or for `shell.nix`:
 
 ```bash
+# To use legacy nix-shell
 use nix
 ```
 
@@ -494,7 +496,7 @@ Installed system-wide in NullOS:
 - **Debug:** gdb
 - **Analysis:** binwalk, hexdump
 
-See `modules/software/packages.nix` for full list.
+See `modules/software/packages.nix` for full list or check [[System Applications]].
 
 ---
 

@@ -88,11 +88,12 @@ sudo nixos-rebuild switch --flake .#hostname
 
 **Solutions:**
 
-1. **Boot to console:**
-   - At GRUB, press 'e'
-   - Remove 'quiet' from boot parameters
-   - Add `nomodeset`
-   - Boot with Ctrl+X
+**1. **Boot to console:**
+   - At GRUB, press 'e' on the boot entry
+   - Find the line starting with `linux` or `linuxefi`
+   - Remove 'quiet' and 'splash' if present
+   - Add `nomodeset` to the end of the line
+   - Boot with Ctrl+X or F10
 
 2. **Check logs:**
 ```bash
@@ -539,7 +540,7 @@ systemctl list-units --type=service --state=running
 
 ```bash
 free -h
-htop
+btop
 ```
 
 **Solutions:**

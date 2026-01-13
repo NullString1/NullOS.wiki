@@ -56,7 +56,7 @@ Convert to NixOS format:
 **Method 2: Check Hardware Scan**
 
 ```bash
-nixos-generate-config --show-hardware-config | grep -i bus
+sudo nixos-generate-config --show-hardware-config | grep -i bus
 ```
 
 ### Configuration Details

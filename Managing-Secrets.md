@@ -78,7 +78,7 @@ Store secrets in files outside the Nix store:
 
 ```nix
 # modules/services/backup.nix
-services.restic.backups.daily = {
+services.restic.backups.nsdata = {
   repository = vars.resticRepository;
   passwordFile = "/etc/nixos/secrets/restic-password";
   # File is read at runtime, not stored in Nix store
@@ -190,7 +190,7 @@ age.secrets.restic-password = {
 };
 
 # Reference in services
-services.restic.backups.daily = {
+services.restic.backups.nsdata = {
   passwordFile = config.age.secrets.restic-password.path;
 };
 ```
@@ -256,7 +256,7 @@ sops.secrets = {
 };
 
 # Reference
-services.restic.backups.daily = {
+services.restic.backups.nsdata = {
   passwordFile = config.sops.secrets.restic_password.path;
 };
 ```
@@ -434,7 +434,7 @@ These don't need to be in Nix config.
 **Never commit the password!**
 
 ```nix
-services.restic.backups.daily = {
+services.restic.backups.nsdata = {
   repository = "sftp:user@server:/backup";
   
   # Read from file
@@ -580,7 +580,7 @@ secrets.nix
 ```nix
 # modules/services/backup.nix
 {
-  services.restic.backups.daily = {
+  services.restic.backups.nsdata = {
     repository = vars.resticRepository;  # From variables.nix
     passwordFile = "/etc/nixos/secrets/restic-password";
     
