@@ -35,6 +35,15 @@ NullOS includes configurations for:
 
 **File:** `modules/system/hardware_nspc.nix`
 
+### `nsminipc` - Mini PC Configuration
+
+**Hardware:** Small form factor PC
+- Intel Integrated Graphics
+- Lightweight services
+- Optimized for low power usage
+
+**File:** `modules/system/hardware_nsminipc.nix`
+
 ---
 
 ## Setting Up a New Machine

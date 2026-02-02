@@ -73,8 +73,14 @@ sudo nixos-rebuild switch --flake .#yourhostname
 
 **Media Libraries:**
 - `mesa-demos` - OpenGL demos and utilities
+- `sox` - Sound eXchange
+- `playerctl` - Media player control
+
+**Audio Players:**
+- `rhythmbox` - Music player
 
 ### Desktop Applications
+
 
 **Productivity:**
 - `obsidian` - Note-taking application
@@ -85,8 +91,10 @@ sudo nixos-rebuild switch --flake .#yourhostname
 
 **Communication:**
 - `telegram-desktop` - Telegram messenger
+- `teams-for-linux` - Microsoft Teams client
 
 ### Utilities
+
 
 **System:**
 - `brightnessctl` - Screen brightness control
@@ -159,6 +167,8 @@ programs.gamemode.enable = true;
 - `steam`
 - `gamemode`
 - `mangohud`
+- `moonlight-qt` (NVIDIA Game Streaming)
+- `wineWowPackages.waylandFull` (Windows Compatibility)
 
 ---
 

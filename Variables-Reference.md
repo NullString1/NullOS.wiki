@@ -54,6 +54,18 @@ Your Git commit email address.
 gitEmail = "you@example.com";
 ```
 
+### `access-tokens`
+
+**Type:** String
+**Required:** No
+**Example:** `"github.com=token"`
+
+Git access tokens for authentication (e.g. for Nix private flakes or git operations).
+
+```nix
+access-tokens = "github.com=your_token";
+```
+
 ---
 
 ## System Configuration
@@ -175,6 +187,190 @@ Default web browser package.
 
 ```nix
 browser = pkgs.brave;  # or pkgs.firefox, pkgs.chromium, etc.
+```
+
+### `enableOpencode`
+
+**Type:** Boolean
+**Required:** No
+**Default:** `false`
+
+Enable the Opencode AI assistant package.
+
+```nix
+enableOpencode = true;
+```
+
+### `enableDevMisc`
+
+**Type:** Boolean
+**Required:** No
+**Default:** `false`
+
+Enable miscellaneous development tools (hex editors, binwalk, cachix, etc.).
+
+```nix
+enableDevMisc = true;
+```
+
+### `enableBottles`
+
+**Type:** Boolean
+**Required:** No
+**Default:** `false`
+
+Enable Bottles for managing Windows prefixes/games.
+
+```nix
+enableBottles = true;
+```
+
+### `enableLutris`
+
+**Type:** Boolean
+**Required:** No
+**Default:** `false`
+
+Enable Lutris gaming platform.
+
+```nix
+enableLutris = true;
+```
+
+### `enableSteam`
+
+**Type:** Boolean
+**Required:** No
+**Default:** `false`
+
+Enable Steam gaming platform.
+
+```nix
+enableSteam = true;
+```
+
+### `enableFusion360`
+
+**Type:** Boolean
+**Required:** No
+**Default:** `false`
+
+Enable Autodesk Fusion 360 (via Wine/Script).
+
+```nix
+enableFusion360 = true;
+```
+
+### `enableLibreOffice`
+
+**Type:** Boolean
+**Required:** No
+**Default:** `false`
+
+Enable LibreOffice suite.
+
+```nix
+enableLibreOffice = true;
+```
+
+### `enableFlatpak`
+
+**Type:** Boolean
+**Required:** No
+**Default:** `false`
+
+Enable Flatpak support.
+
+```nix
+enableFlatpak = true;
+```
+
+### `enableVSCode`
+
+**Type:** Boolean
+**Required:** No
+**Default:** `true`
+
+Enable Visual Studio Code.
+
+```nix
+enableVSCode = true;
+```
+
+### `enableNVIM`
+
+**Type:** Boolean
+**Required:** No
+**Default:** `true`
+
+Enable Neovim (NixVim) configuration.
+
+```nix
+enableNVIM = true;
+```
+
+### `enableAndroid`
+
+**Type:** Boolean
+**Required:** No
+**Default:** `false`
+
+Enable Android development tools (Android Studio, ADB).
+
+```nix
+enableAndroid = true;
+```
+
+### `enableDirenv`
+
+**Type:** Boolean
+**Required:** No
+**Default:** `true`
+
+Enable direnv integration for automatic environment switching.
+
+```nix
+enableDirenv = true;
+```
+
+### `enableDocker`
+
+**Type:** Boolean
+**Required:** No
+**Default:** `true`
+
+Enable Docker containerization service.
+
+```nix
+enableDocker = true;
+```
+
+---
+
+## AI Services
+
+### `enableOllama`
+
+**Type:** Boolean
+**Required:** No
+**Default:** `false`
+
+Enable Ollama AI model server.
+
+```nix
+enableOllama = true;
+```
+
+### `enableExposeOllama`
+
+**Type:** Boolean
+**Required:** No
+**Default:** `false`
+
+Expose Ollama server to the network (0.0.0.0).
+
+```nix
+enableExposeOllama = true;
 ```
 
 ---
@@ -379,6 +575,66 @@ animationSet = home/hyprland/animations-end4.nix;
 ---
 
 ## Services
+
+### `enableMullvadVPN`
+
+**Type:** Boolean
+**Required:** No
+**Default:** `false`
+
+Enable Mullvad VPN service and GUI.
+
+```nix
+enableMullvadVPN = true;
+```
+
+### `enableTailscale`
+
+**Type:** Boolean
+**Required:** No
+**Default:** `false`
+
+Enable Tailscale mesh VPN networking.
+
+```nix
+enableTailscale = true;
+```
+
+### `enableCloudflareWarp`
+
+**Type:** Boolean
+**Required:** No
+**Default:** `false`
+
+Enable Cloudflare Warp client.
+
+```nix
+enableCloudflareWarp = true;
+```
+
+### `enableOpenFortiVPN`
+
+**Type:** Boolean
+**Required:** No
+**Default:** `false`
+
+Enable OpenFortiVPN client for legacy SSL VPNs.
+
+```nix
+enableOpenFortiVPN = true;
+```
+
+### `enableDBGate`
+
+**Type:** Boolean
+**Required:** No
+**Default:** `false`
+
+Enable DBGate database client.
+
+```nix
+enableDBGate = true;
+```
 
 ### `resticRepository`
 

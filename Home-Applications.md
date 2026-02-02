@@ -62,8 +62,9 @@ sudo nixos-rebuild switch --flake .#hostname
 ### Development Tools
 
 **Editors:**
-- `neovim` - Via NVF (configured in `home/nvf.nix`)
+- `neovim` - Configured via NixVim (see `home/nixvim.nix`)
 - `vscode` - With extensions
+
 
 **Version Control:**
 - `gh` - GitHub CLI (configured in `home/gh.nix`)
@@ -273,20 +274,39 @@ See [[Theming]] for details.
 
 ### Office Suite
 
-**LibreOffice** (`home/office.nix`):
+**LibreOffice** (`home/libreoffice.nix`):
 ```nix
 home.packages = with pkgs; [
   libreoffice-fresh
 ];
 ```
 
-### Wine/Bottles
+### Gaming & 3D
+
+**Lutris** (`home/lutris.nix`):
+```nix
+home.packages = with pkgs; [
+  lutris
+];
+```
 
 **Bottles** (`home/bottles.nix`):
 ```nix
 home.packages = with pkgs; [
   bottles
 ];
+```
+
+**Fusion 360** (`home/fusion360.nix`):
+```nix
+# Installs and configures Autodesk Fusion 360 via Wine
+```
+
+### Development
+
+**Opencode** (`home/opencode.nix`):
+```nix
+# AI Coding Assistant
 ```
 
 ### Display Management

@@ -110,87 +110,60 @@ sudo nixos-generate-config --show-hardware-config > /tmp/hardware.nix
 
 ## Step 5: Create Hardware Module
 
-Create a hardware configuration file for your new machine. You can start by copying an existing configuration as a template:
+Create a hardware configuration file for your machine:
 
 ```bash
 cp modules/system/hardware_nslapt.nix modules/system/hardware_yourhostname.nix
 ```
 
-Then, open `modules/system/hardware_yourhostname.nix` and update the hardware-specific sections using the content from `/tmp/hardware.nix` generated in the previous step.
+Edit the new file and replace the hardware configuration with content from `/tmp/hardware.nix`.
 
-**Key sections to update:**
-- `boot.initrd.availableKernelModules`
-- `boot.kernelModules`
-- `fileSystems` (ensure UUIDs match your system)
+Key sections to copy:
+- `imports` (nixos-hardware modules if any)
+- `boot.initrd` configuration
+- `fileSystems` entries
 - `swapDevices`
-- `networking.hostName` (set to "yourhostname")
+- Machine-specific `hardware` settings
 
 ## Step 6: Update Flake Configuration
 
-Edit `flake.nix` to add your machine (or modify an existing configuration):
+Edit `flake.nix` to add your machine configuration. NullOS uses a `mkSystem` helper to simplify this.
+
+Find the `nixosConfigurations` block and add your machine:
 
 ```nix
-nixosConfigurations = {
-  yourhostname = nixpkgs.lib.nixosSystem {
-    inherit system;
-    specialArgs = {
-      inherit vars;
-      inherit inputs;
-      inherit home-manager;
-    };
-    pkgs = import nixpkgs {
-      inherit system;
-      overlays = overlays;
-      config = {
-        allowUnfree = true;
-        android_sdk.accept_license = true;
+      nixosConfigurations = {
+        nslapt = mkSystem {
+          hostname = "nslapt";
+          hardware = ./modules/system/hardware_nslapt.nix;
+          # ... existing config
+        };
+
+        nspc = mkSystem {
+          hostname = "nspc";
+          hardware = ./modules/system/hardware_nspc.nix;
+        };
+        
+        # Add your new machine here
+        yourhostname = mkSystem {
+          hostname = "yourhostname";
+          hardware = ./modules/system/hardware_yourhostname.nix;
+        };
       };
-    };
-    modules = [
-      inputs.home-manager.nixosModules.home-manager
-      {
-        home-manager.useUserPackages = true;
-        home-manager.backupFileExtension = "backup";
-        home-manager.extraSpecialArgs = {
-          inherit vars;
-          inherit inputs;
-          username = vars.username;
-        };
-        home-manager.users.${username} = {
-          imports = [
-            inputs.stylix.homeModules.stylix
-            ./home/default.nix
-          ];
-          home = {
-            username = "${username}";
-            homeDirectory = "/home/${username}";
-            stateVersion = "26.05";
-          };
-        };
-      }
-      {
-        users.mutableUsers = true;
-        users.users.${username} = {
-          isNormalUser = true;
-          description = "${vars.gitUsername}";
-          extraGroups = [
-            "kvm" "adbusers" "docker" "libvirtd" "lp"
-            "networkmanager" "scanner" "wheel" "dialout" "audio"
-          ];
-          shell = nixpkgs.legacyPackages.${system}.zsh;
-          ignoreShellProgramCheck = true;
-        };
-        nix.settings.allowed-users = [ "${username}" ];
-      }
-      ./modules/misc
-      ./modules/services
-      ./modules/software
-      ./modules/system
-      ./modules/system/hardware_yourhostname.nix
-    ];
-  };
-};
 ```
+
+If you need extra modules or special configurations (like the `nslapt` specialisation), you can pass `extraModules`:
+
+```nix
+        yourhostname = mkSystem {
+          hostname = "yourhostname";
+          hardware = ./modules/system/hardware_yourhostname.nix;
+          extraModules = [
+            # Your extra modules here
+          ];
+        };
+```
+
 
 ## Step 7: Build and Switch
 

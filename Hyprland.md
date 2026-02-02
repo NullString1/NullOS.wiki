@@ -245,50 +245,75 @@ Window rules control how specific applications behave.
 
 Edit `home/hyprland/windowrules.nix`
 
+### Syntax (NullOS Special)
+
+NullOS uses a streamlined syntax for window rules that makes them easier to read.
+Format: `"match:<field> <regex>, <action> <value>"`
+
+**Examples:**
+
+```nix
+windowrule = [
+  # Float a specific window
+  "match:class ^(pavucontrol)$, float on"
+  
+  # Set size and center
+  "match:class ^(pavucontrol)$, size 800 600"
+  "match:class ^(pavucontrol)$, center on"
+  
+  # Workspace assignment
+  "match:class ^(firefox)$, workspace 2"
+  
+  # Tagging (Group multiple apps)
+  "match:class ^(firefox|chromium)$, tag +browser"
+  "match:tag browser*, opacity 1.0 1.0"
+];
+```
+
 ### Rule Types
 
 #### Float Specific Windows
 
 ```nix
-windowrulev2 = float, class:^(pavucontrol)$
-windowrulev2 = float, title:^(Picture-in-Picture)$
+"match:class ^(pavucontrol)$, float on"
+"match:title ^(Picture-in-Picture)$, float on"
 ```
 
 #### Set Window Size
 
 ```nix
-windowrulev2 = size 800 600, class:^(pavucontrol)$
+"match:class ^(pavucontrol)$, size 800 600"
 ```
 
 #### Center Window
 
 ```nix
-windowrulev2 = center, class:^(pavucontrol)$
+"match:class ^(pavucontrol)$, center on"
 ```
 
 #### Workspace Assignment
 
 ```nix
-windowrulev2 = workspace 2, class:^(firefox)$
-windowrulev2 = workspace 3, class:^(discord)$
+"match:class ^(firefox)$, workspace 2"
+"match:class ^(discord)$, workspace 3"
 ```
 
 #### Opacity Rules
 
 ```nix
-windowrulev2 = opacity 0.9 0.9, class:^(code)$
+"match:class ^(code)$, opacity 0.9 0.9"
 ```
 
 #### Tiling Rules
 
 ```nix
-windowrulev2 = tile, class:^(Spotify)$
+"match:class ^(Spotify)$, tile on"
 ```
 
 #### Initial Position
 
 ```nix
-windowrulev2 = move 100 100, class:^(pavucontrol)$
+"match:class ^(pavucontrol)$, move 100 100"
 ```
 
 ### Finding Window Class/Title

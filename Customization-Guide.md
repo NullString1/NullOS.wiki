@@ -274,18 +274,16 @@ programs.zsh.initExtra = ''
 
 ## Neovim Configuration
 
-NullOS uses NVF for Neovim configuration. Edit `home/nvf.nix`:
+NullOS uses NixVim for Neovim configuration. Edit `home/nixvim.nix`:
 
 ```nix
-programs.nvf = {
+programs.nixvim = {
   enable = true;
-  settings = {
-    vim = {
-      # Your Neovim config
-      viAlias = true;
-      vimAlias = true;
-      theme.enable = true;
-    };
+  # Your NixVim configuration
+  colorschemes.gruvbox.enable = true;
+  plugins = {
+    lualine.enable = true;
+    telescope.enable = true;
   };
 };
 ```

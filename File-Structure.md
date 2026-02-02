@@ -76,16 +76,22 @@ home/
 ├── bottles.nix         # Bottles (Wine)
 ├── bottom.nix          # Bottom (btop)
 ├── eza.nix            # Eza (ls alternative)
-├── gh.nix             # GitHub CLI
+├── fastfetch/         # System info
+├── fusion360.nix      # Fusion 360 config
 ├── ghostty.nix        # Ghostty terminal
 ├── git.nix            # Git configuration
 ├── gtk.nix            # GTK theming
 ├── httpie-desktop.nix # HTTPie GUI
+├── hyprland/          # Hyprland config
 ├── kde.nix            # KDE integration
-├── nvf.nix            # Neovim config
+├── libreoffice.nix    # Office apps
+├── lutris.nix         # Lutris gaming platform
+├── nixvim.nix         # Neovim (NixVim) config
 ├── nwg-displays.nix   # Display tool
-├── office.nix         # Office apps
+├── opencode.nix       # Opencode AI assistant
 ├── qt.nix             # Qt theming
+├── rofi/              # App launcher
+├── scripts/           # Custom scripts
 ├── starship.nix       # Shell prompt
 ├── stylix.nix         # Stylix theming
 ├── swappy.nix         # Screenshot annotation
@@ -93,15 +99,11 @@ home/
 ├── swayosd.nix        # On-screen display
 ├── tealdeer.nix       # tldr client
 ├── vscode.nix         # VSCode config
-├── xdg.nix            # XDG directories
-├── zoxide.nix         # Directory jumper
-├── fastfetch/         # System info
-├── hyprland/          # Hyprland config
-├── rofi/              # App launcher
-├── scripts/           # Custom scripts
 ├── waybar/            # Status bar
 ├── wlogout/           # Logout menu
+├── xdg.nix            # XDG directories
 ├── yazi/              # File manager
+├── zoxide.nix         # Directory jumper
 └── zsh/               # Shell config
 ```
 
@@ -190,6 +192,8 @@ services/
 software/
 ├── default.nix        # Entry point
 ├── android-studio.nix # Android dev
+├── dbgate.nix         # Database client
+├── devtools.nix       # Dev tools & compilers
 ├── dolphin.nix        # File manager
 ├── flatpak.nix        # Flatpak support
 ├── nh.nix            # Nix helper
@@ -210,6 +214,7 @@ system/
 ├── boot.nix           # Boot config
 ├── hardware_add.nix   # Additional hardware
 ├── hardware_nslapt.nix # Laptop config
+├── hardware_nsminipc.nix # Mini PC config
 ├── hardware_nspc.nix  # Desktop config
 ├── network.nix        # Networking
 ├── nvidia.nix         # NVIDIA drivers

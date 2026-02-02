@@ -354,7 +354,7 @@ programs.vscode = {
 
 ### Neovim
 
-Configured via NVF in `home/nvf.nix`.
+Configured via NixVim in `home/nixvim.nix`.
 
 ---
 
