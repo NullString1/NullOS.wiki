@@ -1,797 +1,176 @@
 # Variables Reference
 
-Complete reference for all available configuration variables in `variables.nix`.
+Complete reference for configuration variables and the new 3-stage pipeline.
 
 ## Overview
 
-The `variables.nix` file is the central configuration hub for NullOS. It contains high-level settings that customize your system without diving into Nix module details.
+NullOS config is no longer driven by a single `variables.nix`. Instead, it uses a three-stage pipeline defined in `flake.nix` that resolves into a `vars` object available to all modules.
 
-**Location:** Root of NullOS directory  
-**Template:** `variables.nix.example`  
-**Git Status:** Ignored (add to `.gitignore` for privacy)
-
----
-
-## User Configuration
-
-### `username`
-
-**Type:** String  
-**Required:** Yes  
-**Example:** `"nullstring"`
-
-Your system username. Used for:
-- User account creation
-- Home directory path (`/home/${username}`)
-- Home Manager configuration
-- Git commit author (if not overridden)
-
-```nix
-username = "yourusername";
-```
-
-### `gitUsername`
-
-**Type:** String  
-**Required:** Yes  
-**Example:** `"NullString"`
-
-Your Git commit author name.
-
-```nix
-gitUsername = "Your Name";
-```
-
-### `gitEmail`
-
-**Type:** String  
-**Required:** Yes  
-**Example:** `"you@example.com"`
-
-Your Git commit email address.
-
-```nix
-gitEmail = "you@example.com";
-```
-
-### `access-tokens`
-
-**Type:** String
-**Required:** No
-**Example:** `"github.com=token"`
-
-Git access tokens for authentication (e.g. for Nix private flakes or git operations).
-
-```nix
-access-tokens = "github.com=your_token";
-```
+1. **Base** (`machines/profiles/base.nix`): Defines all possible feature flags (defaults mostly to `false`).
+2. **Profile** (`machines/profiles/{pc,server}.nix`): Enables sets of features based on the machine class.
+3. **Machine** (`machines/{hostname}/default.nix`): The specific overrides for that host.
 
 ---
 
-## System Configuration
+## Machine Overrides (`machines/{hostname}/default.nix`)
 
-### `hostname`
+In each machine's `default.nix`, you define a set of variables that override the base and profile configurations. Any non-reserved attributes provided here are automatically converted into `extraNixosConfig`, allowing arbitrary NixOS config directly in the machine file.
 
-**Type:** String  
-**Required:** Yes  
-**Example:** `"nslapt"` or `"nspc"`
-
-System hostname. Must match the configuration name in `flake.nix`.
-
-**Available Configurations:**
-- `nslapt` - Laptop configuration
-- `nspc` - Desktop configuration
-
+Example `machines/nslapt/default.nix`:
 ```nix
-hostname = "nslapt";
-```
-
-**Note:** When building, use: `sudo nixos-rebuild switch --flake .#nslapt`
-
-### `system`
-
-**Type:** String  
-**Required:** Yes  
-**Default:** `"x86_64-linux"`
-
-System architecture. Currently only x86_64 Linux is supported.
-
-```nix
-system = "x86_64-linux";
-```
-
----
-
-## Localization
-
-### `timeZone`
-
-**Type:** String  
-**Required:** Yes  
-**Example:** `"Europe/London"` or `"America/New_York"`
-
-System timezone. Find your timezone:
-
-```bash
-timedatectl list-timezones | grep -i london
-```
-
-```nix
-timeZone = "Europe/London";
-```
-
-### `locale`
-
-**Type:** String  
-**Required:** Yes  
-**Example:** `"en_GB.UTF-8"` or `"en_US.UTF-8"`
-
-System locale for language and formatting.
-
-```nix
-locale = "en_GB.UTF-8";
-```
-
-### `keyboardLayout`
-
-**Type:** String  
-**Required:** Yes  
-**Example:** `"gb"`, `"us"`, `"de"`, `"fr"`
-
-X11/Wayland keyboard layout.
-
-```nix
-keyboardLayout = "gb";
-```
-
-### `consoleKeyMap`
-
-**Type:** String  
-**Required:** Yes  
-**Example:** `"uk"`, `"us"`, `"de"`, `"fr"`
-
-Console (TTY) keyboard layout.
-
-```nix
-consoleKeyMap = "uk";
-```
-
----
-
-## Applications
-
-### `terminal`
-
-**Type:** String  
-**Required:** Yes  
-**Default:** `"ghostty"`
-
-Default terminal emulator executable name.
-
-**Available Options:**
-- `"ghostty"` - Modern GPU-accelerated terminal
-- `"kitty"` - Fast, feature-rich terminal
-- `"alacritty"` - Lightweight GPU terminal
-
-```nix
-terminal = "ghostty";
-```
-
-### `browser`
-
-**Type:** Package  
-**Required:** Yes  
-**Example:** `pkgs.brave`, `pkgs.firefox`, `pkgs.chromium`
-
-Default web browser package.
-
-```nix
-browser = pkgs.brave;  # or pkgs.firefox, pkgs.chromium, etc.
-```
-
-### `enableOpencode`
-
-**Type:** Boolean
-**Required:** No
-**Default:** `false`
-
-Enable the Opencode AI assistant package.
-
-```nix
-enableOpencode = true;
-```
-
-### `enableDevMisc`
-
-**Type:** Boolean
-**Required:** No
-**Default:** `false`
-
-Enable miscellaneous development tools (hex editors, binwalk, cachix, etc.).
-
-```nix
-enableDevMisc = true;
-```
-
-### `enableBottles`
-
-**Type:** Boolean
-**Required:** No
-**Default:** `false`
-
-Enable Bottles for managing Windows prefixes/games.
-
-```nix
-enableBottles = true;
-```
-
-### `enableLutris`
-
-**Type:** Boolean
-**Required:** No
-**Default:** `false`
-
-Enable Lutris gaming platform.
-
-```nix
-enableLutris = true;
-```
-
-### `enableSteam`
-
-**Type:** Boolean
-**Required:** No
-**Default:** `false`
-
-Enable Steam gaming platform.
-
-```nix
-enableSteam = true;
-```
-
-### `enableFusion360`
-
-**Type:** Boolean
-**Required:** No
-**Default:** `false`
-
-Enable Autodesk Fusion 360 (via Wine/Script).
-
-```nix
-enableFusion360 = true;
-```
-
-### `enableLibreOffice`
-
-**Type:** Boolean
-**Required:** No
-**Default:** `false`
-
-Enable LibreOffice suite.
-
-```nix
-enableLibreOffice = true;
-```
-
-### `enableFlatpak`
-
-**Type:** Boolean
-**Required:** No
-**Default:** `false`
-
-Enable Flatpak support.
-
-```nix
-enableFlatpak = true;
-```
-
-### `enableVSCode`
-
-**Type:** Boolean
-**Required:** No
-**Default:** `true`
-
-Enable Visual Studio Code.
-
-```nix
-enableVSCode = true;
-```
-
-### `enableNVIM`
-
-**Type:** Boolean
-**Required:** No
-**Default:** `true`
-
-Enable Neovim (NixVim) configuration.
-
-```nix
-enableNVIM = true;
-```
-
-### `enableAndroid`
-
-**Type:** Boolean
-**Required:** No
-**Default:** `false`
-
-Enable Android development tools (Android Studio, ADB).
-
-```nix
-enableAndroid = true;
-```
-
-### `enableDirenv`
-
-**Type:** Boolean
-**Required:** No
-**Default:** `true`
-
-Enable direnv integration for automatic environment switching.
-
-```nix
-enableDirenv = true;
-```
-
-### `enableDocker`
-
-**Type:** Boolean
-**Required:** No
-**Default:** `true`
-
-Enable Docker containerization service.
-
-```nix
-enableDocker = true;
-```
-
----
-
-## AI Services
-
-### `enableOllama`
-
-**Type:** Boolean
-**Required:** No
-**Default:** `false`
-
-Enable Ollama AI model server.
-
-```nix
-enableOllama = true;
-```
-
-### `enableExposeOllama`
-
-**Type:** Boolean
-**Required:** No
-**Default:** `false`
-
-Expose Ollama server to the network (0.0.0.0).
-
-```nix
-enableExposeOllama = true;
-```
-
----
-
-## Graphics Configuration
-
-### `useNvidiaPrime`
-
-**Type:** Boolean  
-**Required:** Yes  
-**Default:** `true` (for hybrid graphics laptops)
-
-Enable NVIDIA PRIME for hybrid graphics (Intel + NVIDIA).
-
-- `true` - Enable NVIDIA PRIME offload
-- `false` - Disable PRIME (single GPU systems)
-
-```nix
-useNvidiaPrime = true;
-```
-
-**When to use `true`:**
-- Laptops with Intel CPU + NVIDIA GPU
-- Want to use integrated graphics by default
-- Want option to run apps on NVIDIA when needed
-
-**When to use `false`:**
-- Desktop with only NVIDIA GPU
-- Desktop with only Intel/AMD GPU
-- Single GPU laptops
-
-### `intelBusId`
-
-**Type:** String  
-**Required:** If `useNvidiaPrime = true`  
-**Example:** `"PCI:0:2:0"`
-
-PCI bus ID for Intel integrated GPU.
-
-**How to find:**
-
-```bash
-nix-shell -p pciutils --run "lspci | grep VGA"
-```
-
-Output example:
-```
-00:02.0 VGA compatible controller: Intel Corporation ...
-```
-
-Convert `00:02.0` to `PCI:0:2:0`
-
-```nix
-intelBusId = "PCI:0:2:0";
-```
-
-### `nvidiaBusId`
-
-**Type:** String  
-**Required:** If `useNvidiaPrime = true`  
-**Example:** `"PCI:2:0:0"` or `"PCI:1:0:0"`
-
-PCI bus ID for NVIDIA GPU.
-
-**How to find:**
-
-```bash
-nix-shell -p pciutils --run "lspci | grep -i nvidia"
-```
-
-Output example:
-```
-02:00.0 VGA compatible controller: NVIDIA Corporation ...
-```
-
-Convert `02:00.0` to `PCI:2:0:0`
-
-```nix
-nvidiaBusId = "PCI:2:0:0";
-```
-
----
-
-## Display Configuration
-
-### `extraMonitorSettings`
-
-**Type:** Multi-line String  
-**Required:** No  
-**Default:** `""`
-
-Hyprland monitor configuration. Override auto-detection.
-
-**Format:**
-```
-monitor = OUTPUT, RESOLUTION@REFRESH, POSITION, SCALE
-```
-
-**Examples:**
-
-Single monitor (laptop):
-```nix
-extraMonitorSettings = "
-  monitor = eDP-1, 1920x1080@60, auto, 1
-  ";
-```
-
-Dual monitors (desktop):
-```nix
-extraMonitorSettings = "
-  monitor = DP-1, 2560x1440@144, 0x0, 1
-  monitor = HDMI-A-1, 1920x1080@60, 2560x0, 1
-  ";
-```
-
-Triple monitors:
-```nix
-extraMonitorSettings = "
-  monitor = DP-1, 2560x1440@144, 0x0, 1
-  monitor = DP-2, 1920x1080@60, 2560x0, 1
-  monitor = DP-3, 1920x1080@60, 2560x1080, 1
-  ";
-```
-
-**Find monitor names:**
-```bash
-hyprctl monitors
-```
-
-**Leave empty for auto-detection:**
-```nix
-extraMonitorSettings = "";
-```
-
----
-
-## Theming
-
-### `stylixImage`
-
-**Type:** Path  
-**Required:** Yes  
-**Example:** `wallpapers/screen.jpg`
-
-Path to wallpaper image used for Stylix theming.
-
-Stylix generates a color scheme from this image and applies it system-wide.
-
-```nix
-stylixImage = wallpapers/mywall.jpg;
-```
-
-**Supported formats:**
-- JPEG (.jpg, .jpeg)
-- PNG (.png)
-- WebP (.webp)
-
-**Tips:**
-- Images with distinct colors work best
-- Place wallpapers in `wallpapers/` directory
-- Use relative path from flake root
-
----
-
-## Desktop Environment
-
-### `waybarConfig`
-
-**Type:** Path  
-**Required:** Yes  
-**Default:** `home/waybar/default.nix`
-
-Path to Waybar configuration file.
-
-```nix
-waybarConfig = home/waybar/default.nix;
-```
-
-You can create custom Waybar configs:
-
-```nix
-waybarConfig = home/waybar/custom-waybar.nix;
-```
-
-### `animationSet`
-
-**Type:** Path  
-**Required:** Yes  
-**Default:** `home/hyprland/animations-end4.nix`
-
-Path to Hyprland animation configuration.
-
-```nix
-animationSet = home/hyprland/animations-end4.nix;
-```
-
-**Available options:**
-- Create your own in `home/hyprland/`
-- Modify existing animation files
-- Disable animations entirely
-
----
-
-## Services
-
-### `enableMullvadVPN`
-
-**Type:** Boolean
-**Required:** No
-**Default:** `false`
-
-Enable Mullvad VPN service and GUI.
-
-```nix
-enableMullvadVPN = true;
-```
-
-### `enableTailscale`
-
-**Type:** Boolean
-**Required:** No
-**Default:** `false`
-
-Enable Tailscale mesh VPN networking.
-
-```nix
-enableTailscale = true;
-```
-
-### `enableCloudflareWarp`
-
-**Type:** Boolean
-**Required:** No
-**Default:** `false`
-
-Enable Cloudflare Warp client.
-
-```nix
-enableCloudflareWarp = true;
-```
-
-### `enableOpenFortiVPN`
-
-**Type:** Boolean
-**Required:** No
-**Default:** `false`
-
-Enable OpenFortiVPN client for legacy SSL VPNs.
-
-```nix
-enableOpenFortiVPN = true;
-```
-
-### `enableDBGate`
-
-**Type:** Boolean
-**Required:** No
-**Default:** `false`
-
-Enable DBGate database client.
-
-```nix
-enableDBGate = true;
-```
-
-### `resticRepository`
-
-**Type:** String  
-**Required:** Only if using backups  
-**Example:** `"sftp:user@host:/backups/nslapt"`
-
-Restic backup repository location.
-
-**Supported backends:**
-
-Local:
-```nix
-resticRepository = "/mnt/backup";
-```
-
-SFTP:
-```nix
-resticRepository = "sftp:user@server.com:/backups";
-```
-
-S3:
-```nix
-resticRepository = "s3:s3.amazonaws.com/bucket-name";
-```
-
-B2:
-```nix
-resticRepository = "b2:bucket-name";
-```
-
-**Note:** Also configure password file in `modules/services/backup.nix`
-
----
-
-## Hardware Support
-
-### `printEnable`
-
-**Type:** Boolean  
-**Required:** Yes  
-**Default:** `true`
-
-Enable printing support (CUPS).
-
-```nix
-printEnable = true;  # Enable printers
-printEnable = false; # Disable printers
-```
-
-### `printDrivers`
-
-**Type:** List of Packages  
-**Required:** If `printEnable = true`  
-**Example:** `[ pkgs.hplip pkgs.gutenprint ]`
-
-Printer driver packages.
-
-```nix
-printDrivers = [ ];  # Auto-detect
-printDrivers = [ pkgs.hplip ];  # HP printers
-printDrivers = [ pkgs.gutenprint pkgs.epson-escpr ];  # Multiple drivers
-```
-
-**Common drivers:**
-- `pkgs.hplip` - HP printers
-- `pkgs.gutenprint` - Canon, Epson, etc.
-- `pkgs.epson-escpr` - Epson ESC/P-R
-- `pkgs.brlaser` - Brother laser
-
-### `add_rtl8852cu`
-
-**Type:** Boolean  
-**Required:** No  
-**Default:** `false`
-
-Add RTL8852CU WiFi driver (for specific USB WiFi adapters).
-
-```nix
-add_rtl8852cu = false;  # Don't need driver
-add_rtl8852cu = true;   # Add RTL8852CU driver
-```
-
-**When to enable:**
-- You have an RTL8852CU USB WiFi adapter
-- WiFi not working out-of-box
-
----
-
-## Complete Example
-
-Here's a complete example `variables.nix`:
-
-```nix
-{ nixpkgs, ... }:
-let
-  pkgs = import nixpkgs { system = "x86_64-linux"; };
-in
 {
-  username = "alice";
+  username = "nullstring";
   hostname = "nslapt";
   system = "x86_64-linux";
-
-  gitUsername = "Alice Smith";
-  gitEmail = "alice@example.com";
-
-  terminal = "ghostty";
-  browser = pkgs.firefox;
-
-  keyboardLayout = "us";
-  consoleKeyMap = "us";
-
-  timeZone = "America/New_York";
-  locale = "en_US.UTF-8";
-
+  
+  # Desktop / WM
+  desktopEnvironment = "hyprland"; # "hyprland", "kde", or null
+  
+  # Hardware
   useNvidiaPrime = true;
   intelBusId = "PCI:0:2:0";
   nvidiaBusId = "PCI:1:0:0";
+  
+  # Styling
+  stylixImage = ../../wallpapers/nord-mountains.jpg;
+  
+  # Features
+  enableBottles = true;
+  enableLutris = true;
+  enableSteam = true;
+  enableOllama = false;
 
-  stylixImage = wallpapers/nord-mountains.jpg;
-  waybarConfig = home/waybar/default.nix;
-
-  animationSet = home/hyprland/animations-end4.nix;
-
-  resticRepository = "sftp:alice@backup.example.com:/backups/laptop";
-
-  extraMonitorSettings = "
-    monitor = eDP-1, 1920x1080@144, auto, 1
-    ";
-
-  printEnable = true;
-  printDrivers = [ pkgs.hplip ];
-
-  add_rtl8852cu = false;
+  # Extra NixOS config (quirk)
+  boot.devSize = "8G";
 }
 ```
 
 ---
 
-## Validation
+## Core Variables
 
-After editing `variables.nix`, validate with:
+### `username` & `hostname`
+- **`username`**: The primary user account created on the machine.
+- **`hostname`**: System hostname (must match directory name in `machines/`).
 
-```bash
-nix flake check
-```
-
-Build without switching:
-
-```bash
-sudo nixos-rebuild build --flake .#yourhostname
-```
+### `desktopEnvironment`
+Determines which desktop environment modules are loaded:
+- `"hyprland"`: Enables Hyprland (primary).
+- `"kde"`: Enables KDE Plasma (secondary).
+- `null`: Headless mode (for servers like `nsminipc`).
 
 ---
 
-## Next Steps
+## Hardware Configuration
 
-- [[Customization Guide]] - How to use these variables
-- [[Per Machine Config]] - Managing multiple machines
-- [[Installation]] - Setting up variables during install
+### `useNvidiaPrime`, `intelBusId`, `nvidiaBusId`
+Used for hybrid graphics setups (like `nslapt`).
+- `useNvidiaPrime = true` configures offloading to the NVIDIA dGPU.
+
+### `extraMonitorSettings`
+A string of monitor configurations dynamically loaded via Lua for Hyprland or standard Nix config.
+
+---
+
+## Feature Flags
+
+Various boolean flags defined in `base.nix` that conditionally load Home Manager and NixOS modules.
+- `enableSteam`, `enableLutris`, `enableBottles`: Gaming features.
+- `enableOpencode`, `enableVSCode`, `enableNVIM`: Development tools.
+- `enableDocker`, `enableDirenv`: Work environments.
+- `enableOllama`: AI services.
+- `enableMullvadVPN`, `enableTailscale`: Networking tools.
+
+---
+
+## Complete Feature Flags List
+
+These feature flags are defined in `machines/profiles/base.nix` (which defaults them to mostly `false` or sensible base defaults). They can be overridden in `machines/profiles/{pc,server}.nix` and `machines/{hostname}/default.nix`.
+
+### ⚙️ System & User Preferences
+- `system` (default: `"x86_64-linux"`): Target system architecture.
+- `username` (default: `"nullstring1"`): Primary system user account name.
+- `gitUsername` / `gitEmail`: Default credentials used for Git commits.
+- `keyboardLayout` (default: `"gb"`): X11/Wayland desktop keyboard layout.
+- `consoleKeyMap` (default: `"uk"`): TTY console keymap.
+- `timeZone` (default: `"Europe/London"`): System time zone configuration.
+- `locale` (default: `"en_GB.UTF-8"`): System locale and language formatting.
+- `requirePasswordForSudo` (default: `true`): If `false`, enables passwordless sudo.
+- `autoUpgrade` (default: `true`): Enables automatic NixOS system upgrades.
+
+### 🖥️ Desktop & UI
+- `desktopEnvironment` (default: `null` in base, `"hyprland"` in pc): Selects the desktop environment. `null` means headless.
+- `terminal` (default: `"ghostty"`): Default terminal emulator application.
+- `browser` (default: `pkgs.brave`): Default system web browser.
+
+### 🛠️ Hardware & Power
+- `laptopPowerManagement` (default: `false`): Toggles battery optimization services (e.g., TLP, auto-cpufreq) for laptops.
+- `enableBluetooth` (default: `true`): Enables Bluetooth daemon and support tools.
+- `enableAudio` (default: `true`): Enables sound services (PipeWire).
+- `printEnable` (default: `false`): Enables CUPS printing services.
+- `useNvidia` / `useNvidiaPrime` / `enableNvidiaOffload`: NVIDIA driver and Optimus/PRIME toggles.
+- `intelBusId` / `nvidiaBusId`: PCI bus IDs used by PRIME.
+
+### 🧑‍💻 Development Tools
+- `enableGit` (default: `false`): Installs and configures Git.
+- `enableDocker` (default: `false`): Installs and enables the Docker container engine.
+- `enableDirenv` (default: `false`): Enables `direnv` for per-directory environments.
+- `enableNVIM` (default: `false`): Installs Neovim.
+- `enableVSCode` (default: `false`): Installs Visual Studio Code.
+- `enableOpencode` (default: `false`): Installs Opencode tools.
+- `enableAndroid` (default: `false`): Installs Android dev tools (`adb`, Android Studio).
+- `enableDBGate` (default: `false`): Installs DbGate (database client/manager).
+- `enableDevMisc` (default: `false`): Installs misc dev utilities (binwalk, hexedit, etc.).
+- `enableOllama` / `enableExposeOllama`: Toggles for the Ollama local AI server.
+
+### 🎮 Gaming & Compatibility
+- `enableSteam`, `enableLutris`, `enableBottles`: Gaming clients and WINE prefix managers.
+- `enableMoonlight`: Installs Moonlight for game streaming.
+- `enableWine`: Installs the standard WINE compatibility layer.
+- `enableMinecraft`: Installs a Minecraft launcher.
+
+### 🌐 Networking & VPN
+- `enableTailscale` (default: `false`): Enables the Tailscale mesh VPN daemon.
+- `enableMullvadVPN`: Enables Mullvad VPN application and daemon.
+- `enableCloudflareWarp`: Enables Cloudflare WARP client.
+- `enableOpenFortiVPN`: Enables OpenFortiVPN client.
+- `enableWayVNC`: Enables WayVNC (VNC server designed for Wayland).
+- `enableNextDNS`: Enables NextDNS integration for system-wide blocking.
+
+### 📦 Applications & Utilities
+- `enableFlatpak` (default: `false`): Enables Flatpak support.
+- `enableQBittorrent` (default: `false`): Installs the qBittorrent client.
+- `enableGnomeNetworkDisplays` (default: `false`): Enables Miracast/screencasting support.
+- `enableLibreOffice` (default: `false`): Installs the LibreOffice productivity suite.
+- `enableResticBackup` (default: `false`): Enables automated, scheduled Restic backups.
+
+---
+
+## Secrets via SOPS-Nix
+
+Variables like access tokens and passwords have been moved to SOPS encryption.
+Secrets are kept in `machines/{hostname}/secrets.yaml` and unlocked using an age key located at `~/.config/sops/age/keys.txt`.
+
+Common secrets:
+- `githubToken`
+- `resticRepository` and passwords
+- NextDNS credentials (`nextdnsServerName`, etc.)
+
+---
+
+## The `vars` Object in Modules
+
+When writing your own modules (e.g., in `home/default.nix` or `modules/system/`), access these settings via the `vars` argument:
+
+```nix
+{ config, pkgs, vars, ... }:
+{
+  config = lib.mkIf vars.enableSteam {
+    programs.steam.enable = true;
+  };
+}
+```
+
+## Next Steps
+- [[File Structure]] - Understand the directory layout
+- [[Per-Machine Config]] - How to set up new machines

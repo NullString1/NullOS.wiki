@@ -27,7 +27,7 @@ NVIDIA PRIME allows:
 
 ### Enabling PRIME
 
-In `variables.nix`:
+In `machines/{hostname}/default.nix`:
 
 ```nix
 useNvidiaPrime = true;
@@ -132,7 +132,7 @@ For desktops or laptops with only NVIDIA GPU.
 
 ### Configuration
 
-In `variables.nix`:
+In `machines/{hostname}/default.nix`:
 
 ```nix
 useNvidiaPrime = false;

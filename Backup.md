@@ -73,7 +73,7 @@ Backs up:
 
 ### Repository Configuration
 
-In `variables.nix`:
+In `machines/{hostname}/default.nix`:
 
 ```nix
 resticRepository = "sftp:user@server:/backups/laptop";
@@ -102,7 +102,7 @@ sudo chmod 600 /etc/nixos/secrets/restic-password
 ### 2. Configure Repository
 
 ```nix
-# In variables.nix
+# In machines/{hostname}/default.nix
 resticRepository = "sftp:user@backup-server.com:/backups/nslapt";
 ```
 

@@ -1,604 +1,96 @@
 # Managing Secrets
 
-How to securely manage sensitive data in your NullOS configuration.
+How to securely manage sensitive data in your NullOS configuration using `sops-nix`.
 
 ## Overview
 
-NullOS configuration is stored in Git, but some information should remain private:
-- Passwords
-- API keys
-- SSH keys
-- VPN credentials
-- Backup encryption keys
-
-This guide covers strategies for keeping secrets out of version control.
+NullOS configuration is stored in Git, but information like passwords, API keys, and tokens should remain private. NullOS uses [sops-nix](https://github.com/Mic92/sops-nix) to securely encrypt secrets directly inside the git repository.
 
 ---
 
-## Strategy 1: Separate Files (Gitignored)
+## Architecture
 
-### Using `variables.nix`
+NullOS stores secrets per-machine in:
+`machines/{hostname}/secrets.yaml`
 
-The simplest approach - `variables.nix` is already gitignored:
+These files are encrypted with SOPS using an age key.
 
-```nix
-# variables.nix (gitignored)
-{
-  username = "yourname";
-  gitEmail = "private@email.com";
-  resticRepository = "sftp:user@private-server.com:/backups";
-  # Other private settings
-}
-```
+When the system builds, `sops-nix` decrypts these files and places them securely in `/run/secrets/`.
 
-### Additional Secret Files
+### The Age Key
+The encryption is tied to an age key, which should be located at:
+`~/.config/sops/age/keys.txt`
 
-Create separate files for secrets:
-
-```nix
-# secrets.nix (add to .gitignore)
-{
-  apiKeys = {
-    github = "ghp_xxxxxxxxxxxx";
-    openai = "sk-xxxxxxxxxxxxxxx";
-  };
-  
-  vpnCredentials = {
-    mullvad = "1234567890123456";
-  };
-}
-```
-
-Import in configuration:
-
-```nix
-let
-  secrets = import ./secrets.nix;
-in
-{
-  # Use secrets here
-  environment.variables.GITHUB_TOKEN = secrets.apiKeys.github;
-}
-```
-
-**`.gitignore`:**
-```gitignore
-variables.nix
-secrets.nix
-*.secret.nix
-```
+The public key is defined in `.sops.yaml` at the root of the repo.
 
 ---
 
-## Strategy 2: Environment Files
+## Adding or Editing Secrets
 
-Store secrets in files outside the Nix store:
+### 1. Prerequisite: Age Key
+Ensure your age key is present at `~/.config/sops/age/keys.txt`.
 
-### Password Files
-
-```nix
-# modules/services/backup.nix
-services.restic.backups.nsdata = {
-  repository = vars.resticRepository;
-  passwordFile = "/etc/nixos/secrets/restic-password";
-  # File is read at runtime, not stored in Nix store
-};
-```
-
-### Creating Secret Files
+### 2. Editing the Secrets File
+To add or modify a secret for a specific machine (e.g., `nslapt`), run:
 
 ```bash
-# Create secrets directory
-sudo mkdir -p /etc/nixos/secrets
-sudo chmod 700 /etc/nixos/secrets
-
-# Add password
-echo "my-secret-password" | sudo tee /etc/nixos/secrets/restic-password
-sudo chmod 600 /etc/nixos/secrets/restic-password
+nix-shell -p sops --run "sops machines/nslapt/secrets.yaml"
 ```
-
-### Home Directory Secrets
-
-For user-level secrets:
-
-```bash
-mkdir -p ~/.config/secrets
-chmod 700 ~/.config/secrets
-
-echo "token" > ~/.config/secrets/api-token
-chmod 600 ~/.config/secrets/api-token
-```
-
-Use in home configuration:
-
-```nix
-programs.git.extraConfig = {
-  github.user = builtins.readFile "/home/${username}/.config/secrets/github-user";
-};
-```
-
----
-
-## Strategy 3: Age Encryption (agenix)
-
-For advanced secret management, use `agenix`.
-
-### Setup agenix
-
-Add to `flake.nix` inputs:
-
-```nix
-inputs = {
-  # Existing inputs...
-  agenix = {
-    url = "github:ryantm/agenix";
-    inputs.nixpkgs.follows = "nixpkgs";
-  };
-};
-```
-
-Import module:
-
-```nix
-# In nixosConfiguration modules
-imports = [
-  inputs.agenix.nixosModules.default
-];
-```
-
-### Generate SSH Key for Encryption
-
-```bash
-ssh-keygen -t ed25519 -f ~/.ssh/agenix -C "agenix"
-```
-
-### Create `secrets.nix` Manifest
-
-```nix
-# secrets/secrets.nix
-let
-  user1 = "ssh-ed25519 AAAAC3... user@machine1";
-  user2 = "ssh-ed25519 AAAAC3... user@machine2";
-  
-  allUsers = [ user1 user2 ];
-in
-{
-  "restic-password.age".publicKeys = allUsers;
-  "vpn-config.age".publicKeys = allUsers;
-  "api-keys.age".publicKeys = allUsers;
-}
-```
-
-### Encrypt Secrets
-
-```bash
-# Install agenix CLI
-nix profile install github:ryantm/agenix
-
-# Encrypt a secret
-agenix -e restic-password.age
-```
-
-### Use Encrypted Secrets
-
-```nix
-# In configuration
-age.secrets.restic-password = {
-  file = ./secrets/restic-password.age;
-  owner = "root";
-  mode = "600";
-};
-
-# Reference in services
-services.restic.backups.nsdata = {
-  passwordFile = config.age.secrets.restic-password.path;
-};
-```
-
----
-
-## Strategy 4: sops-nix
-
-Alternative to agenix using SOPS.
-
-### Setup sops-nix
-
-```nix
-# flake.nix inputs
-inputs.sops-nix = {
-  url = "github:Mic92/sops-nix";
-  inputs.nixpkgs.follows = "nixpkgs";
-};
-
-# Import module
-imports = [
-  inputs.sops-nix.nixosModules.sops
-];
-```
-
-### Create `.sops.yaml`
+This will decrypt the file into your default editor. You can add key-value pairs like:
 
 ```yaml
-keys:
-  - &admin age1xxxxxxxxxxxxxxxxxx
-
-creation_rules:
-  - path_regex: secrets/.*\.yaml$
-    key_groups:
-      - age:
-          - *admin
+githubToken: ghp_xxxxxxxxxxxxxxxxxxxx
+resticRepository: sftp:user@server.com:/backups
+resticPassword: super_secret_password
+nextdnsServerName: your_nextdns_id
 ```
 
-### Encrypt with SOPS
+Save and close the editor. SOPS will automatically encrypt the file.
 
-```bash
-# Install sops
-nix-shell -p sops
+### 3. Using Secrets in Nix Modules
 
-# Create secret file
-sops secrets/passwords.yaml
-```
+Secrets are configured in the machine's configuration or common modules.
 
-YAML content:
-
-```yaml
-restic_password: my-secret-password
-github_token: ghp_xxxxxx
-```
-
-### Use in Configuration
+First, ensure `sops.secrets` is defined in the NixOS config for that secret:
 
 ```nix
-sops.secrets = {
-  "restic_password" = {
-    sopsFile = ./secrets/passwords.yaml;
-  };
-};
-
-# Reference
-services.restic.backups.nsdata = {
-  passwordFile = config.sops.secrets.restic_password.path;
-};
+# In machines/{hostname}/default.nix or a module
+sops.secrets."githubToken" = { };
 ```
 
----
-
-## Managing SSH Keys
-
-### Generate SSH Keys
-
-```bash
-ssh-keygen -t ed25519 -C "your@email.com"
-```
-
-### Deploy SSH Keys
-
-**Don't put in Nix config!** Instead:
-
-```bash
-# Copy to new machine
-ssh-copy-id user@newmachine
-```
-
-Or manually:
-
-```bash
-mkdir -p ~/.ssh
-chmod 700 ~/.ssh
-cp id_ed25519* ~/.ssh/
-chmod 600 ~/.ssh/id_ed25519
-chmod 644 ~/.ssh/id_ed25519.pub
-```
-
-### SSH Config (Safe to Include)
-
-Public SSH config is safe:
-
-```nix
-# home/ssh.nix
-programs.ssh = {
-  enable = true;
-  
-  matchBlocks = {
-    "github.com" = {
-      user = "git";
-      identityFile = "~/.ssh/id_ed25519";
-    };
-    
-    "myserver" = {
-      hostname = "192.168.1.100";
-      user = "admin";
-      identityFile = "~/.ssh/id_ed25519";
-    };
-  };
-};
-```
-
----
-
-## VPN Credentials
-
-### Tailscale
-
-Tailscale auth is handled via web login:
-
-```bash
-tailscale up
-# Follow authentication prompt
-```
-
-No secrets in configuration needed!
-
-### Mullvad
-
-Store account number in secret file:
-
-```bash
-echo "1234567890123456" | sudo tee /etc/nixos/secrets/mullvad-account
-```
-
-Use in script:
-
-```bash
-mullvad account login "$(cat /etc/nixos/secrets/mullvad-account)"
-```
-
-### WireGuard
-
-Store private key separately:
-
-```nix
-# modules/services/vpn.nix
-networking.wireguard.interfaces.wg0 = {
-  privateKeyFile = "/etc/nixos/secrets/wireguard-private.key";
-  # Public config is safe
-  peers = [
-    {
-      publicKey = "xxxx=";  # Safe to commit
-      endpoint = "vpn.example.com:51820";
-    }
-  ];
-};
-```
-
----
-
-## Git Credentials
-
-### GitHub CLI
-
-Authenticate interactively:
-
-```bash
-gh auth login
-```
-
-Stores token in `~/.config/gh/` (not in Nix config).
-
-### Git Credential Helper
-
-Use system credential manager:
-
-```nix
-programs.git = {
-  enable = true;
-  extraConfig = {
-    credential.helper = "store";  # or "cache"
-  };
-};
-```
-
-Credentials stored in `~/.git-credentials` (gitignored).
-
----
-
-## API Keys & Tokens
-
-### Environment Variables
-
-Store in shell profile (outside Nix):
-
-```bash
-# ~/.zshenv (not managed by Nix)
-export OPENAI_API_KEY="sk-xxxxx"
-export GITHUB_TOKEN="ghp_xxxxx"
-```
-
-### Runtime Configuration
-
-Load from files at runtime:
-
-```nix
-# home/default.nix
-home.sessionVariables = {
-  GITHUB_TOKEN = builtins.readFile /home/${username}/.config/secrets/github-token;
-};
-```
-
-### Application-Specific
-
-Many apps have their own credential storage:
-
-- **VSCode:** Stores tokens in encrypted keyring
-- **Docker:** `~/.docker/config.json`
-- **AWS:** `~/.aws/credentials`
-
-These don't need to be in Nix config.
-
----
-
-## Backup Encryption
-
-### Restic Password
-
-**Never commit the password!**
+To access the secret at runtime (e.g., in a service), use the path to the decrypted file:
 
 ```nix
 services.restic.backups.nsdata = {
-  repository = "sftp:user@server:/backup";
-  
-  # Read from file
-  passwordFile = "/etc/nixos/secrets/restic-password";
-  
-  # Or use environment variable
-  # environmentFile = "/etc/nixos/secrets/restic-env";
+  passwordFile = config.sops.secrets."resticPassword".path;
 };
 ```
 
-### Creating Password File
-
-```bash
-sudo mkdir -p /etc/nixos/secrets
-echo "my-strong-password" | sudo tee /etc/nixos/secrets/restic-password
-sudo chmod 600 /etc/nixos/secrets/restic-password
-```
+**Note**: Secrets are not evaluated at Nix evaluation time. They are decrypted at runtime. You cannot use secrets in `builtins.readFile` or pass them as variables to other Nix modules directly.
 
 ---
 
-## Best Practices
+## Common Secrets in NullOS
 
-### 1. Never Commit Secrets
+NullOS currently expects the following secrets depending on the enabled features:
 
-✅ **Safe to commit:**
-- Usernames (if not sensitive)
-- Hostnames
-- Public keys
-- Public configuration
-- Example/template files
+- `githubToken`: Used for private flake inputs or GitHub CLI authentication.
+- `resticRepository` and `resticPassword`: Used if `enableRestic` or backup features are enabled.
+- `nextdnsServerName`, `nextdnsStamp`, `nextdnsIpUpdateUrl`: Used if NextDNS is configured.
 
-❌ **Never commit:**
-- Passwords
-- Private keys
-- API tokens
-- Auth credentials
+## Setting up a New Machine
 
-### 2. Use `.gitignore`
-
-```gitignore
-# Secrets
-variables.nix
-secrets.nix
-*.secret.nix
-*.age
-*.key
-*-password
-*-token
-
-# Directories
-secrets/
-.secrets/
-```
-
-### 3. Verify Before Pushing
-
+1. Generate an age key if you don't have one:
 ```bash
-# Check what will be committed
-git status
-git diff --cached
-
-# Search for potential secrets
-git diff --cached | grep -i "password\|secret\|key"
+nix-shell -p age --run "age-keygen -o ~/.config/sops/age/keys.txt"
 ```
-
-### 4. Separate Public and Private Repos
-
-- **Public:** Example configs, documentation
-- **Private:** Your actual `variables.nix` and secrets
-
-### 5. Use Secret Scanners
-
-Install pre-commit hooks:
-
+2. Get the public key (starts with `age1...`) and add it to `.sops.yaml` in the repo root.
+3. Create the machine's secret file:
 ```bash
-# Install gitleaks
-nix-shell -p gitleaks
-
-# Scan for secrets
-gitleaks detect
+sops machines/newmachine/secrets.yaml
 ```
-
----
-
-## Recovery
-
-### Accidentally Committed a Secret
-
-**Immediately:**
-
-1. **Rotate the secret** (change password, revoke token)
-2. **Remove from Git history:**
-
-```bash
-# Use BFG Repo-Cleaner
-nix-shell -p bfg-repo-cleaner
-
-bfg --replace-text passwords.txt .git
-git reflog expire --expire=now --all
-git gc --prune=now --aggressive
-```
-
-3. **Force push** (if remote)
-
-```bash
-git push --force
-```
-
-4. **Notify** anyone who cloned the repo
-
----
-
-## Example: Complete Secret Setup
-
-### Directory Structure
-
-```
-NullOS/
-├── .gitignore           # Ignore secrets
-├── variables.nix        # Gitignored
-├── secrets/            # Gitignored
-│   ├── restic-password
-│   ├── vpn-config
-│   └── api-keys.env
-└── secrets.age/        # agenix encrypted
-    ├── secrets.nix
-    └── *.age
-```
-
-### `.gitignore`
-
-```gitignore
-variables.nix
-secrets/
-secrets.nix
-*.age
-!secrets.age/secrets.nix
-*.secret.*
-```
-
-### Configuration
-
-```nix
-# modules/services/backup.nix
-{
-  services.restic.backups.nsdata = {
-    repository = vars.resticRepository;  # From variables.nix
-    passwordFile = "/etc/nixos/secrets/restic-password";
-    
-    paths = [ "/home/${vars.username}" ];
-    
-    exclude = [
-      "/home/${vars.username}/.cache"
-      "/home/${vars.username}/.secrets"
-    ];
-  };
-}
-```
-
----
 
 ## Next Steps
 
-- [[Installation]] - Initial setup
-- [[Backup]] - Backup configuration
-- [[Variables Reference]] - Configuration variables
-- [[Troubleshooting]] - Common issues
+- [[File Structure]] - See where secrets fit in
+- [[Troubleshooting]] - Help with SOPS decryption errors

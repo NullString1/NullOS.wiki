@@ -35,7 +35,7 @@ NullOS uses Stylix for system-wide theming, automatically generating color schem
 The simplest way to theme NullOS:
 
 ```nix
-# In variables.nix
+# In machines/{hostname}/default.nix
 stylixImage = wallpapers/your-wallpaper.jpg;
 ```
 
@@ -54,7 +54,7 @@ Rebuild and your entire system adopts colors from the wallpaper!
 cp ~/Downloads/cool-wallpaper.jpg ~/NullOS/wallpapers/
 ```
 
-Update `variables.nix`:
+Update `machines/{hostname}/default.nix`:
 
 ```nix
 stylixImage = wallpapers/cool-wallpaper.jpg;

@@ -10,12 +10,12 @@ Common issues and solutions for NullOS.
 
 **Solution:**
 
-1. Check spelling in `variables.nix`
+1. Check spelling in `machines/{hostname}/default.nix`
 2. Ensure all required variables are set
-3. Compare with `variables.nix.example`
+3. Compare with `machines/{hostname}/default.nix.example`
 
 ```bash
-diff variables.nix variables.nix.example
+diff machines/{hostname}/default.nix machines/{hostname}/default.nix.example
 ```
 
 ### "infinite recursion encountered"
@@ -102,7 +102,7 @@ sudo journalctl -xb
 
 3. **Disable NVIDIA temporarily:**
 ```nix
-# In variables.nix
+# In machines/{hostname}/default.nix
 useNvidiaPrime = false;
 ```
 
@@ -149,7 +149,7 @@ hyprctl monitors
 
 2. **Manual monitor config:**
 ```nix
-# In variables.nix
+# In machines/{hostname}/default.nix
 extraMonitorSettings = "
   monitor = eDP-1, 1920x1080@60, 0x0, 1
   ";
@@ -174,7 +174,7 @@ hyprctl monitors
 hyprctl keyword monitor "DP-1,2560x1440@144,0x0,1"
 ```
 
-Make permanent in `variables.nix`:
+Make permanent in `machines/{hostname}/default.nix`:
 
 ```nix
 extraMonitorSettings = "
@@ -376,7 +376,7 @@ nmcli device wifi connect "SSID" password "password"
 **Solution:**
 
 ```nix
-# In variables.nix
+# In machines/{hostname}/default.nix
 add_rtl8852cu = true;
 ```
 
@@ -564,7 +564,7 @@ swapDevices = [{
 **Solution:**
 
 ```nix
-# In variables.nix
+# In machines/{hostname}/default.nix
 gitUsername = "Your Name";
 gitEmail = "you@email.com";
 ```

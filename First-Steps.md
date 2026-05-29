@@ -6,7 +6,7 @@ Welcome to NullOS! Here's what to do after your first successful login.
 
 After installation and reboot, you should see:
 1. **SDDM** login manager
-2. Your username (from `variables.nix`)
+2. Your username (from `machines/{hostname}/default.nix`)
 3. Hyprland session should be auto-selected
 
 Login with your user account.
@@ -76,27 +76,27 @@ This opens a Rofi menu with wallpapers from the `wallpapers/` directory.
 ### Manual Method
 
 1. Add your wallpaper to `~/NullOS/wallpapers/`
-2. Update `variables.nix`:
+2. Update `machines/{hostname}/default.nix`:
    ```nix
-   stylixImage = wallpapers/yourwallpaper.jpg;
+   stylixImage = ../../wallpapers/yourwallpaper.jpg;
    ```
-3. Rebuild:
+3. Rebuild using the provided alias (after running `nix develop`):
    ```bash
-   sudo nixos-rebuild switch --flake ~/NullOS#yourhostname --impure
+   fr
    ```
 
 Stylix will automatically generate a color scheme from your wallpaper.
 
 ## 4. Configure Git
 
-Your git config is set from `variables.nix`, but verify:
+Your git config is set from `machines/{hostname}/default.nix`, but verify:
 
 ```bash
 git config --global user.name
 git config --global user.email
 ```
 
-If you need to change it, edit `variables.nix` and rebuild.
+If you need to change it, edit `machines/{hostname}/default.nix` and rebuild.
 
 ## 5. Test Key Features
 
@@ -282,11 +282,11 @@ swaync
 # List all installed packages
 nix-env -qa
 
-# Update system
-sudo nixos-rebuild switch --flake ~/NullOS#yourhostname --impure
+# Update system (make sure you are in the NullOS directory and ran `nix develop`)
+fr
 
-# Update flake inputs
-cd ~/NullOS && nix flake update
+# Update system + update flake inputs
+fu
 
 # Check system configuration
 nixos-option system.stateVersion

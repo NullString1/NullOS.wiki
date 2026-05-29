@@ -333,7 +333,7 @@ Or hover over a window and press `SUPER + K` to see properties.
 ### Using Existing Animation Set
 
 ```nix
-# In variables.nix
+# In machines/{hostname}/default.nix
 animationSet = home/hyprland/animations-end4.nix;
 ```
 
@@ -369,7 +369,7 @@ Create `home/hyprland/animations-custom.nix`:
 }
 ```
 
-Update `variables.nix`:
+Update `machines/{hostname}/default.nix`:
 
 ```nix
 animationSet = home/hyprland/animations-custom.nix;
@@ -459,7 +459,7 @@ gestures = {
 
 ### Auto-Detection
 
-Leave `extraMonitorSettings` empty in `variables.nix`:
+Leave `extraMonitorSettings` empty in `machines/{hostname}/default.nix`:
 
 ```nix
 extraMonitorSettings = "";

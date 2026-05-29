@@ -23,7 +23,7 @@ sudo nixos-rebuild switch --flake .#hostname
 ### Desktop Applications
 
 **Web Browsers:**
-- Configured via `vars.browser` in variables.nix
+- Configured via `vars.browser` in machines/{hostname}/default.nix
 - Common: Brave, Firefox, Chromium
 
 **Communication:**
@@ -695,3 +695,13 @@ journalctl --user -u service-name
 - [[Customization Guide]] - Customize configurations
 - [[Hyprland]] - Desktop environment
 - [[Theming]] - Appearance customization
+
+## Custom NullOS Scripts
+
+NullOS includes several custom scripts injected into the user environment to improve the desktop experience:
+
+*   **`wallsetter`**: A background daemon that dynamically cycles your wallpaper from `~/Pictures/Wallpapers` every 12 minutes with smooth transitions using `awww`.
+*   **`list-keybinds`**: Extracts and formats your current Hyprland keybindings into a searchable Rofi menu.
+*   **`rofi-launcher`**: A smart toggle script for the Rofi application menu (prevents multiple instances from opening).
+*   **`screenshotin`**: An interactive screenshot tool using `grim`, `slurp`, and `swappy` for immediate annotation.
+*   **`screenshot-ocr`**: A tool that lets you select an area of your screen, runs it through Tesseract OCR, and automatically copies the text to your clipboard.

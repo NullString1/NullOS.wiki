@@ -34,67 +34,34 @@ git clone https://github.com/yourusername/NullOS.git ~/NullOS
 cd ~/NullOS
 ```
 
-## Step 3: Configure Variables
+## Step 3: Configure Per-Machine Overrides
 
-NullOS uses a `variables.nix` file for per-machine configuration.
+NullOS uses a `machines/{hostname}/default.nix` file for per-machine configuration, combining with `machines/profiles/base.nix`.
 
-### Create Your Variables File
+### Create Your Machine Config
 
+Create a new directory for your machine:
 ```bash
-cp variables.nix.example variables.nix
+mkdir machines/yourhostname
 ```
 
-### Edit Variables
-
-Open `variables.nix` and customize:
+Create `machines/yourhostname/default.nix` and customize:
 
 ```nix
-{ nixpkgs, ... }:
-let
-  pkgs = import nixpkgs { system = "x86_64-linux"; };
-in
 {
-  # User Configuration
   username = "youruser";
   hostname = "yourhostname";
-  gitUsername = "Your Name";
-  gitEmail = "your@email.com";
-
-  # System
   system = "x86_64-linux";
-  timeZone = "Europe/London";
-  locale = "en_GB.UTF-8";
-  keyboardLayout = "gb";
-  consoleKeyMap = "uk";
+  
+  # Select desktop environment: "hyprland", "kde", or null
+  desktopEnvironment = "hyprland";
+  
+  # Set any feature overrides from base.nix
+  enableSteam = true;
+  useNvidiaPrime = false; 
 
-  # Applications
-  terminal = "ghostty";
-  browser = pkgs.brave;  # or pkgs.firefox, pkgs.chromium
-
-  # NVIDIA (for hybrid graphics laptops)
-  useNvidiaPrime = false;  # Set to true if you have NVIDIA + Intel
-  intelBusId = "PCI:0:2:0";
-  nvidiaBusId = "PCI:2:0:0";
-
-  # Theming
-  stylixImage = wallpapers/screen.jpg;
-  waybarConfig = home/waybar/default.nix;
-  animationSet = home/hyprland/animations-end4.nix;
-
-  # Backup (optional)
-  resticRepository = "sftp:user@host:/backup/path";
-
-  # Monitor Configuration
-  extraMonitorSettings = "
-    monitor = eDP-1, 1920x1080@60,auto,1
-    ";
-
-  # Printing
-  printEnable = true;
-  printDrivers = [ ];
-
-  # Hardware
-  add_rtl8852cu = false;
+  # You can also set arbitrary NixOS config here directly
+  boot.devSize = "8G";
 }
 ```
 
@@ -105,78 +72,55 @@ See [[Variables Reference]] for detailed explanations of all options.
 Generate hardware configuration for your machine:
 
 ```bash
-sudo nixos-generate-config --show-hardware-config > /tmp/hardware.nix
+nixos-generate-config --show-hardware-config > modules/system/hardware_yourhostname.nix
 ```
 
-## Step 5: Create Hardware Module
+## Step 5: Setup SOPS Secrets
 
-Create a hardware configuration file for your machine:
+You need to encrypt your secrets (like `githubToken` and passwords) using `sops-nix`.
 
-```bash
-cp modules/system/hardware_nslapt.nix modules/system/hardware_yourhostname.nix
-```
-
-Edit the new file and replace the hardware configuration with content from `/tmp/hardware.nix`.
-
-Key sections to copy:
-- `imports` (nixos-hardware modules if any)
-- `boot.initrd` configuration
-- `fileSystems` entries
-- `swapDevices`
-- Machine-specific `hardware` settings
+1. If you don't have an age key, generate one:
+   ```bash
+   nix-shell -p age --run "age-keygen -o ~/.config/sops/age/keys.txt"
+   ```
+2. Update `.sops.yaml` in the root of the repo to include your public key.
+3. Create the encrypted secrets file:
+   ```bash
+   nix-shell -p sops --run "sops machines/yourhostname/secrets.yaml"
+   ```
+4. Add the required secrets like `githubToken`. See [[Managing Secrets]].
 
 ## Step 6: Update Flake Configuration
 
-Edit `flake.nix` to add your machine configuration. NullOS uses a `mkSystem` helper to simplify this.
+Edit `flake.nix` to add your machine configuration.
 
 Find the `nixosConfigurations` block and add your machine:
 
 ```nix
-      nixosConfigurations = {
-        nslapt = mkSystem {
-          hostname = "nslapt";
-          hardware = ./modules/system/hardware_nslapt.nix;
-          # ... existing config
-        };
-
-        nspc = mkSystem {
-          hostname = "nspc";
-          hardware = ./modules/system/hardware_nspc.nix;
-        };
-        
-        # Add your new machine here
-        yourhostname = mkSystem {
-          hostname = "yourhostname";
-          hardware = ./modules/system/hardware_yourhostname.nix;
-        };
-      };
+nixosConfigurations = {
+  nslapt = mkSystem "nslapt" "pc";
+  nspc = mkSystem "nspc" "pc";
+  nsminipc = mkSystem "nsminipc" "server";
+  
+  # Add your new machine here (select "pc" or "server" profile)
+  yourhostname = mkSystem "yourhostname" "pc";
+};
 ```
-
-If you need extra modules or special configurations (like the `nslapt` specialisation), you can pass `extraModules`:
-
-```nix
-        yourhostname = mkSystem {
-          hostname = "yourhostname";
-          hardware = ./modules/system/hardware_yourhostname.nix;
-          extraModules = [
-            # Your extra modules here
-          ];
-        };
-```
-
 
 ## Step 7: Build and Switch
 
-Now build and switch to your new configuration:
+To build and switch to your new configuration, first enter the dev environment:
 
 ```bash
-sudo nixos-rebuild switch --flake .#yourhostname
+nix develop
 ```
 
-If you have git-ignored files (like `variables.nix`), use:
+Then you can run the alias:
 
 ```bash
-sudo nixos-rebuild switch --flake .#yourhostname --impure
+fr # Rebuild current machine
+# OR
+nh os switch --hostname yourhostname
 ```
 
 ### First Build Tips
@@ -184,7 +128,6 @@ sudo nixos-rebuild switch --flake .#yourhostname --impure
 - **Takes time**: First build downloads and builds many packages
 - **Large download**: Expect several GB of downloads
 - **Check logs**: Watch for errors during build
-- **Don't panic**: If it fails, read the error message carefully
 
 ## Step 8: Reboot and Login
 
@@ -193,54 +136,14 @@ After successful build:
 1. Reboot your system: `sudo reboot`
 2. You should see SDDM login manager
 3. Login with your user account
-4. Hyprland should start automatically
+4. Hyprland (or KDE) should start automatically
 
 ## Post-Installation
 
 After logging in, proceed to [[First Steps]] to:
 - Set your password
-- Configure wallpapers
 - Learn keybindings
 - Customize your environment
-
-## Troubleshooting Installation
-
-### Build Fails with "file not found"
-
-Make sure all files are tracked in git or use `--impure` flag:
-
-```bash
-git add -A
-# or
-sudo nixos-rebuild switch --flake .#yourhostname --impure
-```
-
-### "No such configuration"
-
-Check your hostname matches what you defined in `flake.nix`:
-
-```bash
-hostname  # Should match the name in flake.nix
-```
-
-### Permission Errors
-
-Ensure you're using `sudo` for `nixos-rebuild`:
-
-```bash
-sudo nixos-rebuild switch --flake .#yourhostname
-```
-
-### NVIDIA Issues
-
-If you have NVIDIA hardware, see [[NVIDIA]] configuration guide.
-
-### Hardware Detection Issues
-
-If hardware isn't detected properly:
-1. Check your hardware config has all necessary modules
-2. Review `boot.initrd.availableKernelModules`
-3. Ensure filesystem UUIDs are correct
 
 ## Alternative Installation Methods
 
@@ -252,20 +155,8 @@ If you have an existing NixOS installation:
 2. Follow steps above
 3. Can mix old config with NullOS by importing your old config as a module
 
-### Clean Install
-
-For a fresh NixOS installation:
-
-1. Install NixOS using official installer
-2. Clone NullOS during first boot
-3. Follow this guide
-
 ## Next Steps
 
 - [[First Steps]] - Initial configuration
 - [[Customization Guide]] - Make it yours
 - [[Hyprland]] - Learn the window manager
-
----
-
-**Need help?** Check [[Troubleshooting]] or open an issue on GitHub.

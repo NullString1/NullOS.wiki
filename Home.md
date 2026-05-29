@@ -70,3 +70,4 @@ A modern, declarative NixOS configuration featuring Hyprland, comprehensive home
 ---
 
 **Ready to begin?** Head to the [[Installation]] page!
+* [[NullOS-Architecture]] - Technical deep dive into how NullOS works under the hood

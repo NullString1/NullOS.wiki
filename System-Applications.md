@@ -84,7 +84,7 @@ sudo nixos-rebuild switch --flake .#yourhostname
 
 **Productivity:**
 - `obsidian` - Note-taking application
-- Browser (configured via variables.nix)
+- Browser (configured via machines/{hostname}/default.nix)
 
 **Databases:**
 - `dbgate` - Universal database client
